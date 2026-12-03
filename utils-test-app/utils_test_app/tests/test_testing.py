@@ -1,7 +1,9 @@
 import requests
 
 from django.contrib.auth.models import User
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 
 from allianceauth.authentication.models import EveCharacter
 from app_utils.testing import (
@@ -127,6 +129,34 @@ class TestAddNewToken(TestCase):
         token_2 = add_new_token(user, character, scopes=["scope2"])
         # then
         self.assertEqual(token_1.character_owner_hash, token_2.character_owner_hash)
+
+    def test_should_add_new_token_with_many_scopes(self):
+        # given
+        user = User.objects.create(username="Bruce Wayne")
+        character = create_eve_character(1001, "Bruce Wayne")
+        scopes = [f"scope_{i}" for i in range(10)]
+        # when
+        token = add_new_token(user, character, scopes=scopes)
+        # then
+        self.assertSetEqual(
+            set(token.scopes.values_list("name", flat=True)), set(scopes)
+        )
+
+    def test_should_not_need_more_queries_for_more_scopes(self):
+        # given
+        user_1 = User.objects.create(username="Bruce Wayne")
+        character_1 = create_eve_character(1001, "Bruce Wayne")
+        user_2 = User.objects.create(username="Clark Kent")
+        character_2 = create_eve_character(1002, "Clark Kent")
+        # when
+        with CaptureQueriesContext(connection) as ctx_1:
+            add_new_token(user_1, character_1, scopes=["scope_a"])
+        with CaptureQueriesContext(connection) as ctx_2:
+            add_new_token(
+                user_2, character_2, scopes=[f"scope_b{i}" for i in range(10)]
+            )
+        # then
+        self.assertEqual(len(ctx_1.captured_queries), len(ctx_2.captured_queries))
 
 
 class TestCacheFake(TestCase):

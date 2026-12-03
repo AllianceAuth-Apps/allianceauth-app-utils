@@ -212,9 +212,9 @@ def _store_as_Token(token: dict, user: object) -> Token:
 
     returns Token object
     """
-    character_tokens = user.token_set.filter(character_id=token["CharacterID"])
-    if character_tokens.exists():
-        token["CharacterOwnerHash"] = character_tokens.first().character_owner_hash
+    existing_token = user.token_set.filter(character_id=token["CharacterID"]).first()
+    if existing_token:
+        token["CharacterOwnerHash"] = existing_token.character_owner_hash
     obj = Token.objects.create(
         access_token=token["access_token"],
         refresh_token=token["refresh_token"],
@@ -224,9 +224,11 @@ def _store_as_Token(token: dict, user: object) -> Token:
         token_type=token["TokenType"],
         character_owner_hash=token["CharacterOwnerHash"],
     )
-    for scope_name in token["Scopes"].split(" "):
-        scope, _ = Scope.objects.get_or_create(name=scope_name)
-        obj.scopes.add(scope)
+    scope_names = set(token["Scopes"].split(" "))
+    Scope.objects.bulk_create(
+        [Scope(name=name) for name in scope_names], ignore_conflicts=True
+    )
+    obj.scopes.add(*Scope.objects.filter(name__in=scope_names))
     return obj
 
 
