@@ -7,7 +7,7 @@ name = "utils-test-app"
 version = "0.2.0"
 description = "tbd"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 authors = [{ name = "Erik Kalkoken", email = "kalkoken87@gmail.com" }]
 dependencies = ["requests"]
 

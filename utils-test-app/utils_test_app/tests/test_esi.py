@@ -262,9 +262,10 @@ else:
         def test_should_complete_normally_when_no_issue(self):
             task = Mock(spec=Task)
             my_now = dt.datetime(2025, 6, 30, 10, 0)
-            with patch(MODULE_PATH + ".cache", new_callable=CacheFake), patch(
-                MODULE_PATH + ".now"
-            ) as mock_now:
+            with (
+                patch(MODULE_PATH + ".cache", new_callable=CacheFake),
+                patch(MODULE_PATH + ".now") as mock_now,
+            ):
                 mock_now.return_value = my_now
                 with retry_task_on_esi_error_and_offline(task):
                     pass
@@ -300,9 +301,10 @@ else:
                     task.retry.side_effect = CeleryRetry
                     my_now = dt.datetime(2025, 6, 30, 10, 0)
 
-                    with patch(MODULE_PATH + ".cache", new_callable=CacheFake), patch(
-                        MODULE_PATH + ".now"
-                    ) as mock_now:
+                    with (
+                        patch(MODULE_PATH + ".cache", new_callable=CacheFake),
+                        patch(MODULE_PATH + ".now") as mock_now,
+                    ):
                         mock_now.return_value = my_now
                         with self.assertRaises(CeleryRetry):
                             with retry_task_on_esi_error_and_offline(task):
@@ -319,9 +321,10 @@ else:
             task.retry.side_effect = CeleryRetry
             my_now = dt.datetime(2025, 6, 30, 10, 0)
 
-            with patch(MODULE_PATH + ".cache", new_callable=CacheFake), patch(
-                MODULE_PATH + ".now"
-            ) as mock_now:
+            with (
+                patch(MODULE_PATH + ".cache", new_callable=CacheFake),
+                patch(MODULE_PATH + ".now") as mock_now,
+            ):
                 mock_now.return_value = my_now
                 with self.assertRaises(HTTPError):
                     with retry_task_on_esi_error_and_offline(task):
@@ -334,9 +337,10 @@ else:
             task.retry.side_effect = CeleryRetry
             my_now = dt.datetime(2025, 6, 30, 10, 0)
 
-            with patch(MODULE_PATH + ".cache", new_callable=CacheFake), patch(
-                MODULE_PATH + ".now"
-            ) as mock_now:
+            with (
+                patch(MODULE_PATH + ".cache", new_callable=CacheFake),
+                patch(MODULE_PATH + ".now") as mock_now,
+            ):
                 mock_now.return_value = my_now
                 # retry when 420 was raised
                 with self.assertRaises(CeleryRetry):
@@ -355,9 +359,10 @@ else:
             task.retry.side_effect = CeleryRetry
             my_now = dt.datetime(2025, 6, 30, 11, 10)
 
-            with patch(MODULE_PATH + ".cache", new_callable=CacheFake), patch(
-                MODULE_PATH + ".now"
-            ) as mock_now:
+            with (
+                patch(MODULE_PATH + ".cache", new_callable=CacheFake),
+                patch(MODULE_PATH + ".now") as mock_now,
+            ):
                 mock_now.return_value = my_now
                 with self.assertRaises(CeleryRetry):
                     with retry_task_on_esi_error_and_offline(task):

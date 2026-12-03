@@ -29,12 +29,7 @@ jobs:
     strategy:
       matrix:
         django-version: ["42", "52"]
-        python-version: ["8", "9", "10", "11", "12"]
-        exclude:
-          - django-version: "52"
-            python-version: "8"
-          - django-version: "52"
-            python-version: "9"
+        python-version: ["10", "11", "12"]
 
     steps:
       - name: Checkout code
