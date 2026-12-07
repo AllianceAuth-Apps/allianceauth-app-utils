@@ -112,13 +112,15 @@ def bootstrap_glyph_2_html(glyph_name, tooltip_text=None, color="initial") -> st
 
     DEPRECATED: Only works with Bootstrap 3, which is no longer supported by AA.
     """
-    if tooltip_text:
-        tooltip_html = mark_safe(  # pylint: disable=mark-safe-interpolation
+    tooltip_html = (
+        format_html(
             'aria-hidden="true" data-toggle="tooltip" data-placement="top" '
-            f'title="{tooltip_text}"'
+            'title="{}"',
+            tooltip_text,
         )
-    else:
-        tooltip_html = ""
+        if tooltip_text
+        else ""
+    )
     return format_html(
         '<span class="glyphicon glyphicon-{}" style="color:{};"{}></span>',
         glyph_name.lower(),
@@ -225,12 +227,12 @@ def fontawesome_link_button_html(
 ) -> str:
     """Return HTML for a button with fontawesome symbols."""
     return format_html(
-        '<a href="{}" class="btn btn-{}"{}>{}{}</a>',
+        '<a href="{}" class="btn btn-{}"{}{}><i class="{}"></i></a>',
         url,
         button_type,
-        mark_safe(f' title="{tooltip}"') if tooltip else "",
+        format_html(' title="{}"', tooltip) if tooltip else "",
         mark_safe(' disabled="disabled"') if disabled else "",
-        mark_safe(f'<i class="{fa_code}"></i>'),
+        fa_code,
     )
 
 
@@ -266,10 +268,8 @@ def fontawesome_modal_button_html(
         "</button>",
         BootstrapStyle(style),
         modal_id,
-        # pylint: disable-next=mark-safe-interpolation
-        mark_safe(f'title="{tooltip}" ') if tooltip else "",
-        # pylint: disable-next=mark-safe-interpolation
-        mark_safe(f'data-ajax_url="{ajax_url}" ') if ajax_url else "",
+        format_html('title="{}" ', tooltip) if tooltip else "",
+        format_html('data-ajax_url="{}" ', ajax_url) if ajax_url else "",
         fa_code,
     )
 

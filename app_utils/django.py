@@ -58,7 +58,7 @@ def admin_boolean_icon_html(value) -> Optional[str]:
     But returns `None` for `None`, instead of the question mark."""
 
     def make_html(icon_url: str, alt: str) -> str:
-        return format_html(f'<img src="{icon_url}" alt="{alt}">')
+        return format_html('<img src="{}" alt="{}">', icon_url, alt)
 
     if value is True:
         icon_url = static_file_absolute_url("admin/img/icon-yes.svg")

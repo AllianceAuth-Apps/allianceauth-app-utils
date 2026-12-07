@@ -4,10 +4,13 @@ from django.utils.safestring import mark_safe
 
 from app_utils.views import (
     HttpResponseNoContent,
+    bootstrap_glyph_2_html,
     bootstrap_glyph_html,
     bootstrap_icon_plus_text_html,
     bootstrap_label_html,
     bootstrap_link_button_html,
+    fontawesome_link_button_html,
+    fontawesome_modal_button_html,
     humanize_value,
     image_html,
     link_html,
@@ -187,6 +190,15 @@ class TestBootstrapGlyphHtml(TestCase):
         self.assertEqual(bootstrap_glyph_html("example"), expected)
 
 
+class TestBootstrapGlyph2Html(TestCase):
+    def test_should_escape_values(self):
+        # when
+        with self.assertWarns(DeprecationWarning):
+            result = bootstrap_glyph_2_html("ok", tooltip_text='Say "hi" <b>&</b>')
+        # then
+        self.assertIn('title="Say &quot;hi&quot; &lt;b&gt;&amp;&lt;/b&gt;"', result)
+
+
 class TestFormatIskValue(TestCase):
     def test_defaults(self):
         self.assertEqual(humanize_value(0.9), "0.90")
@@ -201,3 +213,37 @@ class TestFormatIskValue(TestCase):
 
     def test_precision(self):
         self.assertEqual(humanize_value(12340000000, 1), "12.3b")
+
+
+class TestFontawesomeLinkButtonHtml(TestCase):
+    def test_should_escape_values(self):
+        # when
+        result = fontawesome_link_button_html(
+            "https://www.example.com", 'fas "fa-moon"', "info", tooltip='Say "hi"'
+        )
+        # then
+        expected = (
+            '<a href="https://www.example.com" class="btn btn-info"'
+            ' title="Say &quot;hi&quot;"><i class="fas &quot;fa-moon&quot;"></i></a>'
+        )
+        self.assertEqual(result, expected)
+
+
+class TestFontawesomeModalButtonHtml(TestCase):
+    def test_should_escape_values(self):
+        # when
+        with self.assertWarns(DeprecationWarning):
+            result = fontawesome_modal_button_html(
+                "modal",
+                "fas fa-moon",
+                ajax_url='/x?a=1&b="2"',
+                tooltip='Say "hi" <b>',
+            )
+        # then
+        expected = (
+            '<button type="button" class="btn btn-default" data-toggle="modal" '
+            'data-target="#modal" title="Say &quot;hi&quot; &lt;b&gt;" '
+            'data-ajax_url="/x?a=1&amp;b=&quot;2&quot;" >'
+            '<i class="fas fa-moon"></i></button>'
+        )
+        self.assertEqual(result, expected)
