@@ -5,6 +5,8 @@ from time import time
 from typing import List, NamedTuple
 from unittest.runner import TextTestResult, TextTestRunner
 
+from typing_extensions import deprecated
+
 from django.test.runner import DiscoverRunner
 
 SLOWEST_TESTS_TOP_COUNT = 10
@@ -67,8 +69,15 @@ class _TimedTextTestRunner(TextTestRunner):
         self.stream.flush()
 
 
+@deprecated(
+    "TimedTestRunner is deprecated and will be removed in a future version. "
+    "Use Django's `test --durations` option instead (Django 5.0+, Python 3.12+)."
+)
 class TimedTestRunner(DiscoverRunner):
-    """Test runner which adds duration measurements to each tests (when verbose)
+    """DEPRECATED: Use Django's ``test --durations`` option instead
+    (Django 5.0+, Python 3.12+).
+
+    Test runner which adds duration measurements to each tests (when verbose)
     and shows list of slowest tests at the end.
 
     To use in tests define via the ``TEST_RUNNER`` setting
