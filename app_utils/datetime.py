@@ -29,9 +29,7 @@ def dt_eveformat(my_dt: dt.datetime) -> str:
 
 def ldap_time_2_datetime(ldap_dt: int) -> dt.datetime:
     """converts ldap time to datetime.datetime"""
-    return pytz.utc.localize(
-        dt.datetime.utcfromtimestamp((ldap_dt / 10000000) - 11644473600)
-    )
+    return dt.datetime.fromtimestamp((ldap_dt / 10000000) - 11644473600, tz=pytz.utc)
 
 
 def ldap_timedelta_2_timedelta(ldap_td: int) -> dt.timedelta:

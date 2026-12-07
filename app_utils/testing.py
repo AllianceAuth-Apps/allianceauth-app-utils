@@ -181,7 +181,7 @@ def _generate_token(
 ) -> dict:
     """Generates the input to create a new SSO test token"""
     if timestamp_dt is None:
-        timestamp_dt = dt.datetime.utcnow()
+        timestamp_dt = dt.datetime.now(dt.timezone.utc)
     if scopes is None:
         scopes = [
             "esi-mail.read_mail.v1",
