@@ -29,11 +29,11 @@ classifiers = [
 dependencies = ["allianceauth>=4,<6", "requests", "pytz", "typing_extensions>=4.5"]
 
 [project.optional-dependencies]
-test = ["coverage", "factory_boy"]
+test = ["coverage", "factory_boy", "packaging"]
 
 [project.urls]
 Homepage = "https://github.com/AllianceAuth-Apps/allianceauth-app-utils"
-Documentation = "https://allianceauth-app-utils.readthedocs.io/en/latest/"
+Documentation = "https://allianceauth-app-utils.readthedocs.io/en/stable/"
 Source = "https://github.com/AllianceAuth-Apps/allianceauth-app-utils"
 Tracker = "https://github.com/AllianceAuth-Apps/allianceauth-app-utils/issues"
 

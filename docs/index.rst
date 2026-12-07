@@ -1,14 +1,16 @@
-.. django-eveuniverse documentation master file, created by
-   sphinx-quickstart on Sun Aug  9 16:09:32 2020.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
+=======================
+Alliance Auth App Utils
+=======================
 
-.. include:: ../README.md
-   :parser: myst_parser.sphinx_
+Commonly used utility functions and classes for rapid development of Alliance Auth apps.
+
+App Utils is a library for developers of Alliance Auth apps. See :doc:`installation` to get started.
+
+`GitHub <https://github.com/AllianceAuth-Apps/allianceauth-app-utils>`_ · `Discord <https://discord.gg/zmh52wnfvM>`_
 
 .. toctree::
-   :hidden:
    :maxdepth: 3
 
+   installation
    api
    settings
