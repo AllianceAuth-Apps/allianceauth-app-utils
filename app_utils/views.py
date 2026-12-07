@@ -2,7 +2,8 @@
 
 from enum import Enum
 from http import HTTPStatus
-from typing import List, Optional
+
+from typing_extensions import deprecated
 
 from django.http import HttpResponse, JsonResponse
 from django.utils.functional import lazy
@@ -23,6 +24,7 @@ class HttpResponseNoContent(HttpResponse):
     status_code = HTTPStatus.NO_CONTENT
 
     def __init__(self, *args, **kwargs):
+        """:meta private:"""
         super().__init__(*args, **kwargs)
         # although we don't define a content-type, base class sets a
         # default one -- remove it, we're not returning content
@@ -76,29 +78,48 @@ class BootstrapStyleBS5(str, Enum):
 
 
 # old: add_bs_label_html
+@deprecated(
+    "bootstrap_label_html only works with Bootstrap 3, which is no longer supported by AA"
+)
 def bootstrap_label_html(text: str, label: str = "default") -> str:
-    """Return HTML for a Bootstrap label."""
+    """Return HTML for a Bootstrap 3 label.
+
+    DEPRECATED: Only works with Bootstrap 3, which is no longer supported by AA.
+    """
     return format_html('<span class="label label-{}">{}</span>', label, text)
 
 
 # old: create_bs_glyph_html
+@deprecated(
+    "bootstrap_glyph_html only works with Bootstrap 3, which is no longer supported by AA"
+)
 def bootstrap_glyph_html(glyph_name: str) -> str:
-    """Return HTML for a Bootstrap 3 glyph."""
+    """Return HTML for a Bootstrap 3 glyph.
+
+    DEPRECATED: Only works with Bootstrap 3, which is no longer supported by AA.
+    """
     return format_html(
         '<span class="glyphicon glyphicon-{}"></span>', glyph_name.lower()
     )
 
 
 # old: create_bs_glyph_2_html
+@deprecated(
+    "bootstrap_glyph_2_html only works with Bootstrap 3, which is no longer supported by AA"
+)
 def bootstrap_glyph_2_html(glyph_name, tooltip_text=None, color="initial") -> str:
-    """Return HTML for a Bootstrap 3 glyph HTML. Can also have a tool tip and color."""
-    if tooltip_text:
-        tooltip_html = mark_safe(
-            'aria-hidden="true" data-toggle="tooltip" data-placement="top" '
-            f'title="{tooltip_text}"'
+    """Return HTML for a Bootstrap 3 glyph HTML. Can also have a tool tip and color.
+
+    DEPRECATED: Only works with Bootstrap 3, which is no longer supported by AA.
+    """
+    tooltip_html = (
+        format_html(
+            'aria-hidden="true" data-toggle="tooltip" data-placement="top" title="{}"',
+            tooltip_text,
         )
-    else:
-        tooltip_html = ""
+        if tooltip_text
+        else ""
+    )
     return format_html(
         '<span class="glyphicon glyphicon-{}" style="color:{};"{}></span>',
         glyph_name.lower(),
@@ -107,17 +128,21 @@ def bootstrap_glyph_2_html(glyph_name, tooltip_text=None, color="initial") -> st
     )
 
 
-def bootstrap_icon_plus_name_html(
+@deprecated(
+    "bootstrap_icon_plus_name_html only works with Bootstrap 3, which is no longer supported by AA"
+)
+def bootstrap_icon_plus_name_html(  # noqa: PLR0917
     icon_url,
     name,
     size: int = DEFAULT_ICON_SIZE,
     avatar: bool = False,
-    url: Optional[str] = None,
-    text: Optional[str] = None,
+    url: str | None = None,
+    text: str | None = None,
 ) -> str:
     """Returns HTML to display an icon next to a name. Can also be a link.
 
-    DEPRECATED. To be replaced by bootstrap_icon_plus_text_html.
+    DEPRECATED: Only works with Bootstrap 3, which is no longer supported by AA.
+    Use bootstrap_icon_plus_text_html instead.
     """
     name_html = link_html(url, name, new_window=False) if url else name
     if text:
@@ -132,13 +157,13 @@ def bootstrap_icon_plus_name_html(
     )
 
 
-def bootstrap_icon_plus_text_html(
+def bootstrap_icon_plus_text_html(  # noqa: PLR0917
     icon_url: str,
     text: str,
     size: int = DEFAULT_ICON_SIZE,
     avatar: bool = False,
-    url: Optional[str] = None,
-    suffix: Optional[str] = None,
+    url: str | None = None,
+    suffix: str | None = None,
 ) -> str:
     """Return HTML for a widget consisting of an icon with a text or link:
 
@@ -171,16 +196,23 @@ def bootstrap_icon_plus_text_html(
 
 
 # old: create_bs_button_html
+@deprecated(
+    "bootstrap_link_button_html only works with Bootstrap 3, which is no longer supported by AA"
+)
 def bootstrap_link_button_html(
     url: str, glyph_name: str, button_type: str, disabled: bool = False
 ) -> str:
-    """Return HTML for a button with Bootstrap 3 glyphs."""
+    """Return HTML for a button with Bootstrap 3 glyphs.
+
+    DEPRECATED: Only works with Bootstrap 3, which is no longer supported by AA.
+    """
     return format_html(
-        '<a href="{}" class="btn btn-{}"{}>{}</a>',
+        '<a href="{}" class="btn btn-{}"{}>'
+        '<span class="glyphicon glyphicon-{}"></span></a>',
         url,
         button_type,
         mark_safe(' disabled="disabled"') if disabled else "",
-        bootstrap_glyph_html(glyph_name),
+        glyph_name.lower(),
     )
 
 
@@ -189,20 +221,23 @@ def fontawesome_link_button_html(
     url: str,
     fa_code: str,
     button_type: str,
-    tooltip: Optional[str] = None,
+    tooltip: str | None = None,
     disabled: bool = False,
 ) -> str:
     """Return HTML for a button with fontawesome symbols."""
     return format_html(
-        '<a href="{}" class="btn btn-{}"{}>{}{}</a>',
+        '<a href="{}" class="btn btn-{}"{}{}><i class="{}"></i></a>',
         url,
         button_type,
-        mark_safe(f' title="{tooltip}"') if tooltip else "",
+        format_html(' title="{}"', tooltip) if tooltip else "",
         mark_safe(' disabled="disabled"') if disabled else "",
-        mark_safe(f'<i class="{fa_code}"></i>'),
+        fa_code,
     )
 
 
+@deprecated(
+    "fontawesome_modal_button_html only works with Bootstrap 3, which is no longer supported by AA"
+)
 def fontawesome_modal_button_html(
     modal_id: str,
     fa_code: str,
@@ -212,7 +247,7 @@ def fontawesome_modal_button_html(
 ) -> str:
     """Return HTML for a modal button with fontawesome symbols.
 
-    DEPRECATED: Only works with Bootstrap3, which is no longer supported by AA
+    DEPRECATED: Only works with Bootstrap 3, which is no longer supported by AA.
 
     Args:
         modal_id: DOM ID of modal to invoke
@@ -232,8 +267,8 @@ def fontawesome_modal_button_html(
         "</button>",
         BootstrapStyle(style),
         modal_id,
-        mark_safe(f'title="{tooltip}" ') if tooltip else "",
-        mark_safe(f'data-ajax_url="{ajax_url}" ') if ajax_url else "",
+        format_html('title="{}" ', tooltip) if tooltip else "",
+        format_html('data-ajax_url="{}" ', ajax_url) if ajax_url else "",
         fa_code,
     )
 
@@ -251,7 +286,7 @@ def humanize_value(value: float, precision: int = 2) -> str:
 
 
 def image_html(
-    src: str, classes: Optional[List[str]] = None, size: Optional[int] = None
+    src: str, classes: list[str] | None = None, size: int | None = None
 ) -> str:
     """Return HTML for an image with optional classes and size."""
     classes_html = _classes_html(classes) if classes else ""
@@ -263,7 +298,7 @@ def image_html(
 
 # old: create_link_html
 def link_html(
-    url: str, label: str, new_window: bool = True, classes: Optional[List[str]] = None
+    url: str, label: str, new_window: bool = True, classes: list[str] | None = None
 ) -> str:
     """Return HTML for a link.
 
@@ -278,7 +313,7 @@ def link_html(
     return format_html('<a{} href="{}"{}>{}</a>', classes_html, url, target_html, label)
 
 
-def _classes_html(classes: List[str]) -> str:
+def _classes_html(classes: list[str]) -> str:
     classes_html = format_html(' class="{}"', (" ".join(classes)))
     return classes_html
 
@@ -294,7 +329,7 @@ def yesno_str(value: bool) -> str:
     return _("yes") if value is True else _("no")
 
 
-def yesnonone_str(value: Optional[bool]) -> str:
+def yesnonone_str(value: bool | None) -> str:
     """Return yes/no/none for boolean as string and with localization."""
     if value is True:
         return _("yes")

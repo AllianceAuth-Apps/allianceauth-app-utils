@@ -4,7 +4,8 @@ import hashlib
 import os
 import random
 import string
-from typing import Any, Callable, Optional
+from collections.abc import Callable
+from typing import Any
 
 from django.core.cache import cache
 
@@ -31,7 +32,8 @@ def swagger_spec_path() -> str:
 def random_string(char_count: int) -> str:
     """returns a random string of given length"""
     return "".join(
-        random.choice(string.ascii_uppercase + string.digits) for _ in range(char_count)
+        random.choice(string.ascii_uppercase + string.digits)  # noqa: S311
+        for _ in range(char_count)
     )
 
 
@@ -51,11 +53,12 @@ class AttrDict(dict):
     """
 
     def __init__(self, *args, **kwargs):
+        """:meta private:"""
         super().__init__(*args, **kwargs)
         self.__dict__ = self
 
 
-def humanize_number(value, magnitude: Optional[str] = None, precision: int = 1) -> str:
+def humanize_number(value, magnitude: str | None = None, precision: int = 1) -> str:
     """Return the value in humanized format, e.g. `1234` becomes `1.2k`
 
     Args:
@@ -78,7 +81,7 @@ def humanize_number(value, magnitude: Optional[str] = None, precision: int = 1) 
     return f"{value / 10 ** power_map[magnitude]:,.{precision}f}{magnitude}"
 
 
-def throttle(func: Callable, context_id: str, timeout: Optional[int]) -> Any:
+def throttle(func: Callable, context_id: str, timeout: int | None) -> Any:
     """Call a function, but limit repeated calls with a timeout, e.g. once per day.
 
     When a repeated call falls within the timeout the call will simply be ignored.
@@ -93,6 +96,8 @@ def throttle(func: Callable, context_id: str, timeout: Optional[int]) -> Any:
         Return cached value of called function func
 
     """
-    hashed_id = hashlib.md5(str(context_id).encode("utf-8")).hexdigest()
+    hashed_id = hashlib.md5(
+        str(context_id).encode("utf-8"), usedforsecurity=False
+    ).hexdigest()
     key = f"APP_UTILS_THROTTLED_{hashed_id}"
     return cache.get_or_set(key, func, timeout)

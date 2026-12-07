@@ -1,16 +1,16 @@
 """Utilities for making it easier to write tests."""
 
-# pylint: disable=unused-import
-
+import contextlib
 import datetime as dt
 import json
 import logging
 import os
 import re
 import socket
+from collections.abc import Iterable
 from dataclasses import dataclass
 from itertools import count
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any
 
 from typing_extensions import deprecated
 
@@ -34,16 +34,14 @@ from app_utils.helpers import random_string
 
 from .django import add_permissions_to_user_by_name
 
-try:
+with contextlib.suppress(ImportError):
     from app_utils.esi_testing import (  # noqa: F401
         BravadoOperationStub,
         BravadoResponseStub,
     )
-except ImportError:
-    pass
 
 
-def generate_invalid_pk(MyModel: Any) -> int:
+def generate_invalid_pk(MyModel: Any) -> int:  # noqa: N803
     """return an invalid PK for the given Django model"""
     pk_max = MyModel.objects.aggregate(models.Max("pk"))["pk__max"]
     return pk_max + 1 if pk_max else 1
@@ -68,6 +66,7 @@ class NoSocketsTestCase(TestCase):
 
     @classmethod
     def setUpClass(cls):
+        """:meta private:"""
         cls.socket_original = socket.socket
         socket.socket = cls.guard
         cls.addClassCleanup(setattr, socket, "socket", cls.socket_original)
@@ -128,20 +127,12 @@ def json_response_to_dict(response: JsonResponse, key="id") -> dict:
 
 def multi_assert_in(items: Iterable, container: Iterable) -> bool:
     """Return True if all items are in container."""
-    for item in items:
-        if item not in container:
-            return False
-
-    return True
+    return all(item in container for item in items)
 
 
 def multi_assert_not_in(items: Iterable, container: Iterable) -> bool:
     """Return True if none of the item is in container."""
-    for item in items:
-        if item in container:
-            return False
-
-    return True
+    return all(item not in container for item in items)
 
 
 # factories
@@ -150,11 +141,11 @@ def multi_assert_not_in(items: Iterable, container: Iterable) -> bool:
 def add_new_token(
     user: User,
     character: EveCharacter,
-    scopes: Optional[List[str]] = None,
-    owner_hash: Optional[str] = None,
+    scopes: list[str] | None = None,
+    owner_hash: str | None = None,
 ) -> Token:
     """Generate a new token for a user based on a character."""
-    return _store_as_Token(
+    return _store_as_token(
         _generate_token(
             character_id=character.character_id,
             character_name=character.character_name,
@@ -165,14 +156,14 @@ def add_new_token(
     )
 
 
-def _generate_token(
+def _generate_token(  # noqa: PLR0917
     character_id: int,
     character_name: str,
-    owner_hash: Optional[str] = None,
-    access_token: str = "access_token",
-    refresh_token: str = "refresh_token",
-    scopes: Optional[list] = None,
-    timestamp_dt: Optional[dt.datetime] = None,
+    owner_hash: str | None = None,
+    access_token: str = "access_token",  # noqa: S107
+    refresh_token: str = "refresh_token",  # noqa: S107
+    scopes: list | None = None,
+    timestamp_dt: dt.datetime | None = None,
     expires_in: int = 1200,
 ) -> dict:
     """Generates the input to create a new SSO test token"""
@@ -203,7 +194,7 @@ def _generate_token(
     return token
 
 
-def _store_as_Token(token: dict, user: object) -> Token:
+def _store_as_token(token: dict, user: object) -> Token:
     """Stores a generated token dict as Token object for given user
 
     returns Token object
@@ -230,9 +221,9 @@ def _store_as_Token(token: dict, user: object) -> Token:
 
 def create_user_from_evecharacter(
     character_id: int,
-    permissions: Optional[List[str]] = None,
-    scopes: Optional[List[str]] = None,
-) -> Tuple[User, CharacterOwnership]:
+    permissions: list[str] | None = None,
+    scopes: list[str] | None = None,
+) -> tuple[User, CharacterOwnership]:
     """Create new allianceauth user from EveCharacter object.
 
     Args:
@@ -255,7 +246,7 @@ def add_character_to_user(
     user: User,
     character: EveCharacter,
     is_main: bool = False,
-    scopes: Optional[List[str]] = None,
+    scopes: list[str] | None = None,
     disconnect_signals: bool = False,
 ) -> CharacterOwnership:
     """Generates a token for the given Eve character and makes the given user it's owner
@@ -285,7 +276,7 @@ def add_character_to_user(
     return CharacterOwnership.objects.get(user=user, character=character)
 
 
-def add_character_to_user_2(
+def add_character_to_user_2(  # noqa: PLR0917
     user: User,
     character_id,
     character_name,
@@ -320,15 +311,15 @@ def add_character_to_user_2(
 
 
 @deprecated("Replaced by `UserMainFactory`")
-def create_fake_user(
+def create_fake_user(  # noqa: PLR0917
     character_id: int,
     character_name: str,
-    corporation_id: Optional[int] = None,
-    corporation_name: Optional[str] = "",
-    corporation_ticker: Optional[str] = None,
-    alliance_id: Optional[int] = None,
-    alliance_name: Optional[str] = "",
-    permissions: Optional[List[str]] = None,
+    corporation_id: int | None = None,
+    corporation_name: str | None = "",
+    corporation_ticker: str | None = None,
+    alliance_id: int | None = None,
+    alliance_name: str | None = "",
+    permissions: list[str] | None = None,
 ) -> User:
     """Create a fake user incl. main character and (optional) permissions.
 
@@ -340,7 +331,7 @@ def create_fake_user(
         corporation_id = 2001
         corporation_name = "Wayne Technologies Inc."
         corporation_ticker = "WTE"
-    if corporation_id == 2001:
+    if corporation_id == 2001:  # noqa: PLR2004
         alliance_id = 3001
         alliance_name = "Wayne Enterprises"
     AuthUtils.add_main_character_2(
@@ -359,7 +350,7 @@ def create_fake_user(
     return user
 
 
-def create_authgroup(states: Optional[Iterable[State]] = None, **kwargs) -> Group:
+def create_authgroup(states: Iterable[State] | None = None, **kwargs) -> Group:
     """Create Group object with additional Auth related properties for tests."""
     if "name" not in kwargs:
         kwargs["name"] = f"Test Group #{next_number('authgroup')}"
@@ -373,13 +364,13 @@ def create_authgroup(states: Optional[Iterable[State]] = None, **kwargs) -> Grou
     return group
 
 
-def create_state(
+def create_state(  # noqa: PLR0917
     priority: int,
-    permissions: Optional[Iterable[str]] = None,
-    member_characters: Optional[Iterable[EveCharacter]] = None,
-    member_corporations: Optional[Iterable[EveCorporationInfo]] = None,
-    member_alliances: Optional[Iterable[EveAllianceInfo]] = None,
-    member_factions: Optional[Iterable[EveFactionInfo]] = None,
+    permissions: Iterable[str] | None = None,
+    member_characters: Iterable[EveCharacter] | None = None,
+    member_corporations: Iterable[EveCorporationInfo] | None = None,
+    member_alliances: Iterable[EveAllianceInfo] | None = None,
+    member_factions: Iterable[EveFactionInfo] | None = None,
     **kwargs,
 ) -> State:
     """Create a State object for tests."""
@@ -476,18 +467,25 @@ class CacheFake:
         timeout: float
 
     def __init__(self):
-        self._cache: Dict[str, CacheFake.Entry] = {}
+        """:meta private:"""
+        self._cache: dict[str, CacheFake.Entry] = {}
 
     def clear(self) -> None:
+        """Remove all entries."""
         self._cache.clear()
 
-    def delete(self, key: str, version: int = None) -> None:
-        try:
+    def delete(self, key: str, version: int | None = None) -> None:  # noqa: ARG002
+        """Remove an entry."""
+        with contextlib.suppress(KeyError):
             del self._cache[key]
-        except KeyError:
-            pass
 
-    def get(self, key: str, default: Any = None, version: int = None) -> Any:
+    def get(
+        self,
+        key: str,
+        default: Any = None,
+        version: int | None = None,  # noqa: ARG002
+    ) -> Any:
+        """Return the value of an entry or the default."""
         try:
             x = self._cache[key]
         except KeyError:
@@ -495,13 +493,19 @@ class CacheFake:
         return x.value
 
     def set(
-        self, key: str, value: Any, timeout: int = None, version: int = None
+        self,
+        key: str,
+        value: Any,
+        timeout: int | None = None,
+        version: int | None = None,  # noqa: ARG002
     ) -> None:
+        """Create or update an entry."""
         if not timeout:
             timeout = CacheFake.DEFAULT_TIMEOUT
         self._cache[key] = CacheFake.Entry(value=value, timeout=timeout)
 
-    def ttl(self, key: str) -> Optional[float]:
+    def ttl(self, key: str) -> float | None:
+        """Return the timeout of an entry."""
         try:
             x = self._cache[key]
         except KeyError:

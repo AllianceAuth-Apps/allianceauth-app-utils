@@ -30,7 +30,7 @@ User = get_user_model()
 class BaseMetaFactory(Generic[T], factory.base.FactoryMetaClass):
     """:meta private:"""
 
-    def __call__(cls, *args, **kwargs) -> T:
+    def __call__(cls, *args, **kwargs) -> T:  # noqa: N805
         return super().__call__(*args, **kwargs)
 
 
@@ -85,10 +85,10 @@ class EveCorporationInfoFactory(
         return last_id + 1
 
     @factory.post_generation
-    def create_alliance(obj, create, extracted, **kwargs):
-        if not create or extracted is False or obj.alliance:
+    def create_alliance(self, create, extracted, **kwargs):
+        if not create or extracted is False or self.alliance:
             return
-        obj.alliance = EveAllianceInfoFactory(executor_corp_id=obj.corporation_id)
+        self.alliance = EveAllianceInfoFactory(executor_corp_id=self.corporation_id)
 
 
 class EveCharacterFactory(
@@ -153,7 +153,7 @@ class GroupFactory(factory.django.DjangoModelFactory, metaclass=BaseMetaFactory[
     name = factory.Sequence(lambda n: f"Group #{n + 1}")
 
     @factory.post_generation
-    def authgroup(self, create, extracted, **kwargs):
+    def authgroup(self, create, extracted, **kwargs):  # noqa: ARG002
         authgroup: AuthGroup = self.authgroup
 
         if kwargs:
@@ -246,12 +246,12 @@ class UserFactory(factory.django.DjangoModelFactory, metaclass=BaseMetaFactory[U
     )
 
     @factory.post_generation
-    def permissions(obj, create, extracted, **kwargs):
+    def permissions(self, create, extracted, **kwargs):
         """Set default permissions. Overwrite with `permissions=["app.perm1"]`."""
         if not create or not extracted:
             return
 
-        add_permissions_to_user_by_name(obj, extracted)
+        add_permissions_to_user_by_name(self, extracted)
 
     @classmethod
     def _after_postgeneration(cls, obj, create, results=None):
@@ -275,16 +275,16 @@ class UserMainFactory(UserFactory):
     """
 
     @factory.post_generation
-    def main_character(obj, create, _extracted, **kwargs):
+    def main_character(self, create, _extracted, **kwargs):
         if not create:
             return
         if "character" in kwargs:
             character = kwargs["character"]
         else:
-            character_name = f"{obj.first_name} {obj.last_name}"
+            character_name = f"{self.first_name} {self.last_name}"
             character = EveCharacterFactory(character_name=character_name)
 
-        scopes = kwargs.get("scopes", None)
+        scopes = kwargs.get("scopes")
         add_character_to_user(
-            user=obj, character=character, is_main=True, scopes=scopes
+            user=self, character=character, is_main=True, scopes=scopes
         )

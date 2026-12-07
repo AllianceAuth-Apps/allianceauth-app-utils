@@ -326,9 +326,11 @@ else:
                 patch(MODULE_PATH + ".now") as mock_now,
             ):
                 mock_now.return_value = my_now
-                with self.assertRaises(HTTPError):
-                    with retry_task_on_esi_error_and_offline(task):
-                        raise build_http_error(400)
+                with (
+                    self.assertRaises(HTTPError),
+                    retry_task_on_esi_error_and_offline(task),
+                ):
+                    raise build_http_error(400)
 
         def test_should_retry_when_error_limit_not_yet_elapsed(self):
             task = Mock(spec=Task)
@@ -343,14 +345,18 @@ else:
             ):
                 mock_now.return_value = my_now
                 # retry when 420 was raised
-                with self.assertRaises(CeleryRetry):
-                    with retry_task_on_esi_error_and_offline(task):
-                        raise build_http_error(420)
+                with (
+                    self.assertRaises(CeleryRetry),
+                    retry_task_on_esi_error_and_offline(task),
+                ):
+                    raise build_http_error(420)
 
                 # retry again when 420 timeout still active
-                with self.assertRaises(CeleryRetry):
-                    with retry_task_on_esi_error_and_offline(task):
-                        pass
+                with (
+                    self.assertRaises(CeleryRetry),
+                    retry_task_on_esi_error_and_offline(task),
+                ):
+                    pass
 
         def test_should_retry_during_daily_downtime(self):
             task = Mock(spec=Task)
@@ -364,6 +370,8 @@ else:
                 patch(MODULE_PATH + ".now") as mock_now,
             ):
                 mock_now.return_value = my_now
-                with self.assertRaises(CeleryRetry):
-                    with retry_task_on_esi_error_and_offline(task):
-                        pass
+                with (
+                    self.assertRaises(CeleryRetry),
+                    retry_task_on_esi_error_and_offline(task),
+                ):
+                    pass

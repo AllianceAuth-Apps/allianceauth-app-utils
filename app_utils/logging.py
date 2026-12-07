@@ -24,10 +24,7 @@ class LoggerAddTag(logging.LoggerAdapter):
 
     def process(self, msg, kwargs):
         """:meta private:"""
-        return (
-            "[%s] %s" % (self.prefix, msg),  # pylint: disable=consider-using-f-string
-            kwargs,
-        )
+        return f"[{self.prefix}] {msg}", kwargs
 
 
 logger = LoggerAddTag(logging.getLogger(__name__), __package__)
@@ -35,4 +32,4 @@ logger = LoggerAddTag(logging.getLogger(__name__), __package__)
 
 def make_logger_prefix(tag: str):
     """creates a function to add logger prefixes, which returns tag when used empty"""
-    return lambda text="": f'{tag}{(": " + text) if text else ""}'
+    return lambda text="": f"{tag}{(': ' + text) if text else ''}"

@@ -3,9 +3,10 @@
 import datetime as dt
 import inspect
 from collections import defaultdict
+from collections.abc import Callable
 from copy import copy
 from dataclasses import dataclass
-from typing import Any, Callable, List, Optional, Tuple, Union
+from typing import Any
 
 from django.utils.dateparse import parse_datetime
 
@@ -15,7 +16,6 @@ except ImportError:
     pass  # this tools do not work with the OpenAPI client / AA 5
 
 else:
-
     from bravado.exception import (
         HTTPBadGateway,
         HTTPBadRequest,
@@ -54,7 +54,7 @@ else:
         def __init__(
             self,
             data,
-            headers: Optional[dict] = None,
+            headers: dict | None = None,
             also_return_response: bool = False,
             status_code=200,
             reason="OK",
@@ -85,7 +85,7 @@ else:
             return self.result(**kwargs)
 
     def build_http_error(
-        http_code: int, text: Optional[str] = None, headers: dict = None
+        http_code: int, text: str | None = None, headers: dict = None
     ) -> HTTPError:
         """Build a HTTP exception for django-esi from given http code."""
         exc_map = {
@@ -133,11 +133,11 @@ else:
 
         category: str
         method: str
-        primary_key: Union[str, Tuple[str, str], None] = None
+        primary_key: str | tuple[str, str] | None = None
         needs_token: bool = False
-        data: Union[dict, list, str, None] = None
-        http_error_code: Optional[int] = None
-        side_effect: Union[Callable, Exception, None] = None
+        data: dict | list | str | None = None
+        http_error_code: int | None = None
+        side_effect: Callable | Exception | None = None
 
         def __str__(self) -> str:
             return f"{self.category}.{self.method}"
@@ -165,7 +165,7 @@ else:
         def __init__(
             self,
             endpoint: EsiEndpoint,
-            testdata: Optional[dict],
+            testdata: dict | None,
             http_error: Any = False,
         ) -> None:
             self._endpoint = endpoint
@@ -190,9 +190,8 @@ else:
                 if self._http_error:
                     raise build_http_error(500, "Test exception")
 
-            else:
-                if isinstance(self._http_error, int):
-                    raise build_http_error(self._http_error, "Test exception")
+            elif isinstance(self._http_error, int):
+                raise build_http_error(self._http_error, "Test exception")
 
             if self._endpoint.http_error_code:
                 raise build_http_error(
@@ -295,8 +294,8 @@ else:
 
         def __init__(
             self,
-            testdata: Optional[dict],
-            endpoints: List[EsiEndpoint],
+            testdata: dict | None,
+            endpoints: list[EsiEndpoint],
             http_error: Any = False,
         ) -> None:
             self._testdata = testdata
@@ -331,7 +330,7 @@ else:
                 raise ValueError(f"Endpoint for {endpoint} already defined!")
 
         def replace_endpoints(
-            self, new_endpoints: List[EsiEndpoint]
+            self, new_endpoints: list[EsiEndpoint]
         ) -> "EsiClientStub":
             """Replace given endpoint.
 
@@ -358,6 +357,6 @@ else:
             return self.create_from_endpoints(_endpoints)
 
         @classmethod
-        def create_from_endpoints(cls, endpoints: List[EsiEndpoint], **kwargs):
+        def create_from_endpoints(cls, endpoints: list[EsiEndpoint], **kwargs):
             """Create stub from endpoints."""
             return cls(testdata=None, endpoints=endpoints, **kwargs)

@@ -1,8 +1,12 @@
+from unittest.mock import patch
+
 from django.contrib.auth.models import Permission
+from django.core.exceptions import ObjectDoesNotExist
 from django.test import TestCase
 
 from app_utils.django import (
     add_permissions_to_user_by_name,
+    admin_boolean_icon_html,
     app_labels,
     permission_by_name,
     users_with_permission,
@@ -134,9 +138,23 @@ class TestPermissionByName(TestCase):
         self.assertEqual(got, want)
 
     def test_should_raise_exception_when_permission_does_not_exist_1(self):
-        with self.assertRaises(Exception):
+        with self.assertRaises(ObjectDoesNotExist):
             permission_by_name("groupmanagement.invalid")
 
     def test_should_raise_exception_when_permission_does_not_exist_2(self):
-        with self.assertRaises(Exception):
+        with self.assertRaises(ObjectDoesNotExist):
             permission_by_name("auth.request_groups")
+
+
+class TestAdminBooleanIconHtml(TestCase):
+    @patch("app_utils.django.static_file_absolute_url")
+    def test_should_escape_values(self, mock_static_file_absolute_url):
+        # given
+        mock_static_file_absolute_url.return_value = (
+            "https://example.com/yes.svg?a=1&b=2"
+        )
+        # when
+        result = admin_boolean_icon_html(True)
+        # then
+        expected = '<img src="https://example.com/yes.svg?a=1&amp;b=2" alt="True">'
+        self.assertEqual(result, expected)

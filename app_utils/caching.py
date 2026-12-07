@@ -2,7 +2,7 @@
 
 import functools
 import hashlib
-from typing import Any, Optional
+from typing import Any
 
 from django.conf import settings
 from django.core.cache import cache
@@ -15,8 +15,8 @@ class ObjectCacheMixin:
     def get_cached(
         self,
         pk,
-        timeout: Optional[int] = None,
-        select_related: Optional[str] = None,
+        timeout: int | None = None,
+        select_related: str | None = None,
     ) -> Any:
         """Return the requested object either from DB or from cache.
 
@@ -75,17 +75,19 @@ class ObjectCacheMixin:
         return f"{model_meta.app_label}-{model_meta.model_name}-{pk}"
 
     def _create_object_cache_key(
-        self, pk: int, select_related: Optional[str] = None
+        self, pk: int, select_related: str | None = None
     ) -> str:
         key = self._create_object_base_cache_key(pk)
         suffix = (
-            hashlib.md5(select_related.encode("utf-8")).hexdigest()
+            hashlib.md5(
+                select_related.encode("utf-8"), usedforsecurity=False
+            ).hexdigest()
             if select_related
             else ""
         )
         return f"{key}-{suffix}" if suffix else key
 
-    def _fetch_object_for_cache(self, pk, select_related: Optional[str] = None):
+    def _fetch_object_for_cache(self, pk, select_related: str | None = None):
         qs = self.select_related(select_related) if select_related else self
         return qs.get(pk=pk)
 
