@@ -70,12 +70,8 @@ class NoSocketsTestCase(TestCase):
     def setUpClass(cls):
         cls.socket_original = socket.socket
         socket.socket = cls.guard
+        cls.addClassCleanup(setattr, socket, "socket", cls.socket_original)
         return super().setUpClass()
-
-    @classmethod
-    def tearDownClass(cls):
-        socket.socket = cls.socket_original
-        return super().tearDownClass()
 
     @staticmethod
     def guard(*args, **kwargs):
