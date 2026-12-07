@@ -21,10 +21,15 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
 ]
-dependencies = ["allianceauth>=4,<6", "requests", "pytz", "typing_extensions"]
+dependencies = ["allianceauth>=4,<6", "requests", "pytz", "typing_extensions>=4.5"]
+
+[project.optional-dependencies]
+test = ["coverage", "factory_boy"]
 
 [project.urls]
 Homepage = "https://github.com/AllianceAuth-Apps/allianceauth-app-utils"

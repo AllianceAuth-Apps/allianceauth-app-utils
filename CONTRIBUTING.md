@@ -19,3 +19,5 @@ verify compliance with formatting rules. To use:
 Please include proper unit tests for all new functionality.
 
 We are using [Python unittest](https://docs.python.org/3/library/unittest.html) with the Django `TestCase` classes for all tests.
+
+The tests live in the test app in `utils-test-app/`. You can run them with [tox](https://tox.wiki/) from the project root, e.g. `tox -e py312-django52`. See the [test app's README](utils-test-app/README.md) for details.

@@ -70,12 +70,8 @@ class NoSocketsTestCase(TestCase):
     def setUpClass(cls):
         cls.socket_original = socket.socket
         socket.socket = cls.guard
+        cls.addClassCleanup(setattr, socket, "socket", cls.socket_original)
         return super().setUpClass()
-
-    @classmethod
-    def tearDownClass(cls):
-        socket.socket = cls.socket_original
-        return super().tearDownClass()
 
     @staticmethod
     def guard(*args, **kwargs):
@@ -181,7 +177,7 @@ def _generate_token(
 ) -> dict:
     """Generates the input to create a new SSO test token"""
     if timestamp_dt is None:
-        timestamp_dt = dt.datetime.utcnow()
+        timestamp_dt = dt.datetime.now(dt.timezone.utc)
     if scopes is None:
         scopes = [
             "esi-mail.read_mail.v1",

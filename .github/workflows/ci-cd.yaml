@@ -29,7 +29,12 @@ jobs:
     strategy:
       matrix:
         django-version: ["42", "52"]
-        python-version: ["10", "11", "12"]
+        python-version: ["10", "11", "12", "13", "14"]
+        exclude:
+          - django-version: "42"
+            python-version: "13"
+          - django-version: "42"
+            python-version: "14"
 
     steps:
       - name: Checkout code
@@ -51,7 +56,6 @@ jobs:
       - name: Run Tests
         run: |
           pip install tox
-          cd utils-test-app
           tox -e py3${{ matrix.python-version }}-django${{ matrix.django-version }}
 
       - name: Upload Coverage to Codecov
@@ -80,10 +84,9 @@ jobs:
       - name: Verify that redis is up
         run: redis-cli ping
 
-      - name: Run docs test
+      - name: Run special test
         run: |
           pip install tox
-          cd utils-test-app
           tox -e special
 
   test-docs:
@@ -109,7 +112,6 @@ jobs:
       - name: Run docs test
         run: |
           pip install tox
-          cd utils-test-app
           tox -e docs
 
   deploy-pypi:

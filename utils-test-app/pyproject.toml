@@ -5,17 +5,17 @@ build-backend = "flit_core.buildapi"
 [project]
 name = "utils-test-app"
 version = "0.2.0"
-description = "tbd"
+description = "Test app for allianceauth-app-utils"
 readme = "README.md"
 requires-python = ">=3.10"
-authors = [{ name = "Erik Kalkoken", email = "kalkoken87@gmail.com" }]
+authors = [{ name = "Erik Kalkoken", email = "erik.kalkoken@gmail.com" }]
 dependencies = ["requests"]
 
 [project.optional-dependencies]
-test = ["coverage", "factory_boy", "requests_mock"]
+test = ["coverage", "factory_boy"]
 
 [project.urls]
-Homepage = "https://gitlab.com/ErikKalkoken/allianceauth-app-utils"
+Homepage = "https://github.com/AllianceAuth-Apps/allianceauth-app-utils"
 
 [tool.flit.module]
 name = "utils_test_app"
