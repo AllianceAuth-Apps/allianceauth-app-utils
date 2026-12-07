@@ -21,7 +21,7 @@ def dt_eveformat(my_dt: dt.datetime) -> str:
     """converts a datetime to a string in eve format
     e.g. ``2019-06-25T19:04:44``
     """
-    my_dt_2 = dt.datetime(
+    my_dt_2 = dt.datetime(  # noqa: DTZ001 - EVE format has no timezone
         my_dt.year, my_dt.month, my_dt.day, my_dt.hour, my_dt.minute, my_dt.second
     )
     return my_dt_2.isoformat()

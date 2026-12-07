@@ -92,9 +92,7 @@ class TestLinkHtml(TestCase):
         self.assertEqual(
             link_html("https://www.example.com", "Example Link", False), expected
         )
-        expected = (
-            '<a href="https://www.example.com">' "<strong>Example Link</strong></a>"
-        )
+        expected = '<a href="https://www.example.com"><strong>Example Link</strong></a>'
         self.assertEqual(
             link_html(
                 "https://www.example.com",

@@ -1,9 +1,5 @@
 """Extending the Django utilities."""
 
-# pylint: disable = unused-import
-
-from typing import List, Optional
-
 from django.apps import apps
 from django.contrib.auth.models import Permission, User
 from django.core.exceptions import ObjectDoesNotExist
@@ -34,9 +30,9 @@ def users_with_permission(
         state_set = permission.state_set
     else:
         # workaround: state_set has moved to a proxy model with AA 5.2 (issue #2)
-        from allianceauth.authentication.models import Permission
+        from allianceauth.authentication.models import Permission as AuthPermission
 
-        perm = Permission.objects.get(pk=permission.pk)
+        perm = AuthPermission.objects.get(pk=permission.pk)
         state_set = perm.state_set
     users_qs = (
         permission.user_set.all()
@@ -52,7 +48,7 @@ def users_with_permission(
     return users_qs.distinct()
 
 
-def admin_boolean_icon_html(value) -> Optional[str]:
+def admin_boolean_icon_html(value) -> str | None:
     """Variation of the admin boolean type, which returns the HTML for creating
     the usual `True` and `False` icons.
     But returns `None` for `None`, instead of the question mark."""
@@ -71,7 +67,8 @@ def admin_boolean_icon_html(value) -> Optional[str]:
     return None
 
 
-def add_permissions_to_user_by_name(user: User, permission_names: List[str]):
+def add_permissions_to_user_by_name(user: User, permission_names: list[str]):
+    """Add permissions given by qualified names to a user."""
     permissions = [permission_by_name(p) for p in set(permission_names)]
     return AuthUtils.add_permissions_to_user(permissions, user)
 
@@ -85,7 +82,7 @@ def permission_by_name(perm: str) -> Permission:
     where permission with the same codename are threated as the same permission.
     """
     perm_parts = perm.split(".")
-    if len(perm_parts) != 2:
+    if len(perm_parts) != 2:  # noqa: PLR2004
         raise ValueError("Invalid format for permission name")
 
     p = (

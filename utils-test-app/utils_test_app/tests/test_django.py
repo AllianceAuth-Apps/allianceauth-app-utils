@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 from django.contrib.auth.models import Permission
+from django.core.exceptions import ObjectDoesNotExist
 from django.test import TestCase
 
 from app_utils.django import (
@@ -137,11 +138,11 @@ class TestPermissionByName(TestCase):
         self.assertEqual(got, want)
 
     def test_should_raise_exception_when_permission_does_not_exist_1(self):
-        with self.assertRaises(Exception):
+        with self.assertRaises(ObjectDoesNotExist):
             permission_by_name("groupmanagement.invalid")
 
     def test_should_raise_exception_when_permission_does_not_exist_2(self):
-        with self.assertRaises(Exception):
+        with self.assertRaises(ObjectDoesNotExist):
             permission_by_name("auth.request_groups")
 
 

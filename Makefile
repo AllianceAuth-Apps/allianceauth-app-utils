@@ -10,12 +10,3 @@ coverage:
 test:
 	# runs a full test incl. re-creating of the test DB
 	python ../myauth/manage.py test $(package) --failfast --debug-mode -v 2
-
-pylint:
-	pylint $(package)
-
-check_complexity:
-	flake8 $(package) --max-complexity=10
-
-flake8:
-	flake8 $(package) --count

@@ -8,7 +8,7 @@ from app_utils.json import JSONDateTimeDecoder, JSONDateTimeEncoder
 class TestJsonSerializers(TestCase):
     def test_should_encode_and_decode_with_naive_datetime(self):
         # given
-        my_dt = dt.datetime.now()
+        my_dt = dt.datetime.now()  # noqa: DTZ005
         obj = {"alpha": 1, "my_data": my_dt}
         # when
         data_json = json.dumps(obj, cls=JSONDateTimeEncoder)

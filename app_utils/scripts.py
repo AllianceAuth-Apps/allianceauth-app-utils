@@ -4,7 +4,6 @@ import inspect
 import os
 import sys
 from pathlib import Path
-from typing import Optional
 
 
 def start_django(
@@ -70,7 +69,7 @@ def start_django(
 
 def _find_django_path(
     start_path: Path, max_search_depth: int, django_project_name: str
-) -> Optional[Path]:
+) -> Path | None:
     parent_path = start_path
     for _ in range(max_search_depth):
         django_path = parent_path / django_project_name

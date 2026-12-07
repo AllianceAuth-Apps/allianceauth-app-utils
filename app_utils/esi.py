@@ -5,7 +5,6 @@ import random
 import warnings
 from contextlib import contextmanager
 from http import HTTPStatus
-from typing import Optional
 
 from celery import Task
 
@@ -89,8 +88,8 @@ else:
         def __init__(
             self,
             is_online: bool,
-            error_limit_remain: Optional[int] = None,
-            error_limit_reset: Optional[int] = None,
+            error_limit_remain: int | None = None,
+            error_limit_reset: int | None = None,
             is_daily_downtime: bool = False,
         ) -> None:
             self._is_online = bool(is_online)
@@ -124,7 +123,7 @@ else:
             return self._is_online
 
         @property
-        def error_limit_remain(self) -> Optional[int]:
+        def error_limit_remain(self) -> int | None:
             """Amount of remaining errors in current window.
 
             DEPRECATED: This feature no longer works due to recent changes
@@ -138,7 +137,7 @@ else:
             return None
 
         @property
-        def error_limit_reset(self) -> Optional[int]:
+        def error_limit_reset(self) -> int | None:
             """Seconds until current error window resets.
 
             DEPRECATED: This feature no longer works due to recent changes
@@ -170,8 +169,8 @@ else:
             """Raise an exception if ESI if offline or the error limit is exceeded."""
             if not self.is_online:
                 if self.is_daily_downtime:
-                    raise EsiDailyDowntime()
-                raise EsiOffline()
+                    raise EsiDailyDowntime
+                raise EsiOffline
 
     def fetch_esi_status(ignore_daily_downtime: bool = False) -> EsiStatus:
         """Determine and return the current ESI status.
@@ -201,7 +200,7 @@ else:
         """Determine if we currently are in the daily downtime period."""
         return _daily_downtime_reset() is not None
 
-    def _daily_downtime_reset() -> Optional[float]:
+    def _daily_downtime_reset() -> float | None:
         """Return when daily downtime resets in seconds
         or return None when outside daily downtime.
         """

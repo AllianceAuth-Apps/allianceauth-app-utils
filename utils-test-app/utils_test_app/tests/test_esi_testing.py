@@ -3,7 +3,6 @@ try:
 except ImportError:
     pass  # this tools do not work with the OpenAPI client / AA 5
 else:
-
     from datetime import datetime
     from unittest.mock import Mock
 

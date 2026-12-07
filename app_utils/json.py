@@ -24,7 +24,7 @@ class JSONDateTimeDecoder(json.JSONDecoder):
         :meta private:
         """
         json.JSONDecoder.__init__(
-            self, object_hook=self._dict_to_object, *args, **kwargs
+            self, *args, object_hook=self._dict_to_object, **kwargs
         )
 
     def _dict_to_object(self, dct: dict) -> object:
@@ -36,7 +36,7 @@ class JSONDateTimeDecoder(json.JSONDecoder):
         if zone:
             dct["tzinfo"] = timezone(zone)
         try:
-            date_obj = dt.datetime(**dct)
+            date_obj = dt.datetime(**dct)  # noqa: DTZ001 - naive datetimes are supported
             return date_obj
         except (ValueError, TypeError):
             dct["__type__"] = type_str

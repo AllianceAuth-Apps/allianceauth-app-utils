@@ -25,11 +25,12 @@ class FieldFilterCountsMemory(admin.SimpleListFilter):
         ]
         return sorted(result, key=lambda obj: obj[0])
 
-    def queryset(self, request, queryset):
+    def queryset(self, request, queryset):  # noqa: ARG002
         """:meta private:"""
         if self.value():
             params = {self.field_name: self.value()}
             return queryset.filter(**params)
+        return queryset
 
 
 class FieldFilterCountsDb(admin.SimpleListFilter):
@@ -56,13 +57,13 @@ class FieldFilterCountsDb(admin.SimpleListFilter):
             result = [
                 (
                     obj[self.field_name][0],
-                    f'{obj[self.field_name][1]} ({obj["num_words"]:,})',
+                    f"{obj[self.field_name][1]} ({obj['num_words']:,})",
                 )
                 for obj in field_counts
             ]
         else:
             result = [
-                (obj[self.field_name], f'{obj[self.field_name]} ({obj["num_words"]:,})')
+                (obj[self.field_name], f"{obj[self.field_name]} ({obj['num_words']:,})")
                 for obj in field_counts
             ]
         return result
@@ -79,8 +80,9 @@ class FieldFilterCountsDb(admin.SimpleListFilter):
         ]
         return field_counts
 
-    def queryset(self, request, queryset):
+    def queryset(self, request, queryset):  # noqa: ARG002
         """:meta private:"""
         if self.value():
             params = {self.field_name: self.value()}
             return queryset.filter(**params)
+        return queryset

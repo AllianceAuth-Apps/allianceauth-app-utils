@@ -6,7 +6,7 @@ from app_utils.caching import ObjectCacheMixin, cached_queryset
 from app_utils.testdata_factories import EveCharacterFactory
 
 CURRENT_PATH = "utils_test_app.tests.test_caching"
-fake_objects = dict()
+fake_objects = {}
 
 
 class FakeManager(ObjectCacheMixin):

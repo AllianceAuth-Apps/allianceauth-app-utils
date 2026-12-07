@@ -1,9 +1,6 @@
 """Utilities related to Alliance Auth."""
 
-# pylint: disable=unused-import
-
 from functools import partial
-from typing import Optional
 
 from redis import Redis
 
@@ -40,7 +37,7 @@ def notify_admins_throttled(
     message: str,
     title: str,
     level: str = "info",
-    timeout: Optional[int] = None,
+    timeout: int | None = None,
 ):
     """Send notification to all admins, but limits the frequency
     for sending messages with the same message ID, e.g. to once per day.
@@ -66,13 +63,13 @@ def notify_admins_throttled(
     )
 
 
-def notify_throttled(
+def notify_throttled(  # noqa: PLR0917
     message_id: str,
     user: User,
     title: str,
     message: str,
     level: str = "info",
-    timeout: Optional[int] = None,
+    timeout: int | None = None,
 ):
     """Send notification to user, but limits the frequency
     for sending messages with the same message ID, e.g. to once per day.

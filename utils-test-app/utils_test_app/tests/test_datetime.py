@@ -1,7 +1,5 @@
 import datetime as dt
 
-import pytz
-
 from django.test import TestCase
 
 from app_utils.datetime import (
@@ -41,28 +39,46 @@ class TestTimeUntil(TestCase):
 
 class TestDatetimeRoundHour(TestCase):
     def test_round_down(self):
-        obj = dt.datetime(2020, 12, 18, 22, 19)
-        self.assertEqual(datetime_round_hour(obj), dt.datetime(2020, 12, 18, 22, 0))
+        obj = dt.datetime(2020, 12, 18, 22, 19, tzinfo=dt.timezone.utc)
+        self.assertEqual(
+            datetime_round_hour(obj),
+            dt.datetime(2020, 12, 18, 22, 0, tzinfo=dt.timezone.utc),
+        )
 
     def test_round_up(self):
-        obj = dt.datetime(2020, 12, 18, 22, 44)
-        self.assertEqual(datetime_round_hour(obj), dt.datetime(2020, 12, 18, 23, 0))
+        obj = dt.datetime(2020, 12, 18, 22, 44, tzinfo=dt.timezone.utc)
+        self.assertEqual(
+            datetime_round_hour(obj),
+            dt.datetime(2020, 12, 18, 23, 0, tzinfo=dt.timezone.utc),
+        )
 
     def test_before_midnight(self):
-        obj = dt.datetime(2020, 12, 18, 23, 44)
-        self.assertEqual(datetime_round_hour(obj), dt.datetime(2020, 12, 19, 0, 0))
+        obj = dt.datetime(2020, 12, 18, 23, 44, tzinfo=dt.timezone.utc)
+        self.assertEqual(
+            datetime_round_hour(obj),
+            dt.datetime(2020, 12, 19, 0, 0, tzinfo=dt.timezone.utc),
+        )
 
     def test_after_midnight(self):
-        obj = dt.datetime(2020, 12, 19, 00, 14)
-        self.assertEqual(datetime_round_hour(obj), dt.datetime(2020, 12, 19, 0, 0))
+        obj = dt.datetime(2020, 12, 19, 00, 14, tzinfo=dt.timezone.utc)
+        self.assertEqual(
+            datetime_round_hour(obj),
+            dt.datetime(2020, 12, 19, 0, 0, tzinfo=dt.timezone.utc),
+        )
 
 
 class TestLdapDateConversion(TestCase):
     def test_ldap_datetime_2_dt(self):
         self.assertEqual(
             ldap_time_2_datetime(131924601300000000),
-            pytz.utc.localize(
-                dt.datetime(year=2019, month=1, day=20, hour=12, minute=15, second=30)
+            dt.datetime(
+                year=2019,
+                month=1,
+                day=20,
+                hour=12,
+                minute=15,
+                second=30,
+                tzinfo=dt.timezone.utc,
             ),
         )
 
