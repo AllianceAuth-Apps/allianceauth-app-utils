@@ -16,3 +16,4 @@ htmlcov/
 alliance_auth.sqlite3
 utils-test-app/.env
 .temp/
+.venv
